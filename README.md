@@ -1,77 +1,36 @@
-Real-Time IoT Monitoring Pipeline
+# Real-Time IoT Monitoring Pipeline
 
-MQTT → Kafka → Spark → InfluxDB → Grafana
+**ICS 574 Big Data Analytics — KFUPM · December 2025**
 
-This project implements a complete real-time data processing pipeline designed for IoT sensor analytics. It ingests live sensor readings, streams them through Kafka, processes them using Spark Structured Streaming, stores them in InfluxDB, and visualizes them via Grafana dashboards and alert rules.
+An end-to-end real-time IoT data pipeline that streams sensor readings through MQTT, Apache Kafka, and Spark Structured Streaming into InfluxDB, with Grafana dashboards and alerts — fully containerized with Docker.
 
- System Architecture
+## Architecture
 
-MQTT Sensor Simulator: Publishes voltage, current, and power readings.
+```
+Sensor Simulator (Modbus / MQTT)
+        ↓
+   Mosquitto (MQTT broker)
+        ↓
+   MQTT Forwarder → Apache Kafka
+        ↓
+   Spark Structured Streaming
+        ↓
+   InfluxDB (time-series storage)
+        ↓
+   Grafana (dashboards & alerts)
+```
 
-Kafka Broker: Buffers messages in topic sensor-data.
+## Components
+- `modbus_simulator.py` / `Modbus Simulator1.ipynb` — simulated sensor data source
+- `mosquitto.conf` — MQTT broker configuration
+- `mqtt_forwarder.py` / `mqtt-fowarder1.ipynb` — forwards MQTT messages to Kafka
+- `spark_to_influx.py` — Spark Structured Streaming job writing to InfluxDB
+- `telegraf.conf` — Telegraf metrics collection configuration
+- `docker-compose.yml` / `Dockerfile` — containerized deployment
+- `Screenshots/` — Grafana dashboards and pipeline outputs
 
-Spark Structured Streaming: Parses JSON, transforms records, and writes them to InfluxDB.
+## Tools
+Python · MQTT (Mosquitto) · Apache Kafka · Apache Spark · InfluxDB · Grafana · Telegraf · Docker
 
-InfluxDB: Stores time-series data in bucket iot_data.
-
-Grafana: Visualizes metrics and triggers alerts.
-
- Repository Structure
-/
-|-- docker-compose.yml
-|-- spark/
-|     |-- spark_streaming.py
-|
-|-- modbus-simulator/
-|     |-- mqtt_publisher.py
-|
-|-- config/
-|     |-- mosquitto.conf
-|     |-- telegraf.conf
-|
-|-- screenshots/
-|     |-- architecture.png
-|     |-- mqtt_logs.png
-|     |-- kafka_stream.png
-|     |-- spark_logs.png
-|     |-- influxdb_graph.png
-|     |-- grafana_dashboard.png
-|     |-- grafana_alerts.png
-|
-|-- README.md
-
- How to Run the Pipeline
-1. Start all services
-docker compose up -d
-
-2. View Spark logs
-docker logs spark --follow
-
-3. Test Kafka consumer
-kafka-console-consumer --bootstrap-server kafka:9092 --topic sensor-data
-
-4. Open InfluxDB
-
-URL: http://localhost:8086
-
-Bucket: iot_data
-
-5. Open Grafana
-
-URL: http://localhost:4000
-
-View dashboard + alerts.
-
-Dashboard and Alerts
-
-Grafana visualizes:
-
-Voltage (V_L1)
-
-Current (I_L1)
-
-Active Power (P_L1)
-
-Apparent Power (VA_L1)
-
-Alerts notify when values fall outside thresholds.
+---
+By [Rahaf Bajabaa](https://github.com/Rahaf-Abdullah9090)
